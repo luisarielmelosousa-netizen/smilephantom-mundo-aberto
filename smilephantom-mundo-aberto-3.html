@@ -722,12 +722,12 @@ input[type=range]{height:26px}
       <div class="feedbackInputs">
         <input id="feedbackName" maxlength="40" placeholder="Seu nome (opcional)" autocomplete="name">
       </div>
-      <textarea id="feedbackText" maxlength="600" placeholder="O que você achou do jogo? O que quer que melhore? Escreve aqui..."></textarea>
+      <textarea id="feedbackText" maxlength="600" placeholder="Escreve aqui o que você quer no jogo ou o que está acontecendo..."></textarea>
       <div class="feedbackBtns">
         <button id="btnFeedbackShare">📤 Compartilhar feedback</button>
         <button id="btnFeedback">📋 Copiar feedback</button>
       </div>
-      <div class="feedbackHint">Toca em <b>Compartilhar</b> ou <b>Copiar</b> e manda o feedback direto pra <b>equipe do SmilePhantom / Muse</b> (WhatsApp ou onde você fala com a gente). Nenhum endereço aparece aqui.</div>
+      <div class="feedbackHint">Escreve <b>o que você quer no jogo</b> ou <b>o que está acontecendo</b>, toca em <b>Copiar feedback</b> (ou <b>Compartilhar</b>) e <b>envia para o Muse</b>. O texto copiado começa com <b>“para senhor smile”</b> e termina com <b>“Envia para o Muse”</b>.</div>
       <div id="feedbackMsg"></div>
     </div>
     <button class="ghostBtn" id="btnCloseFeedback">← Voltar</button>
@@ -4254,27 +4254,26 @@ $('feedbackPanel').addEventListener('pointerdown',function(e){
 function feedbackData(){
  var text=$('feedbackText').value.trim();
  var name=$('feedbackName').value.trim();
- if(!feedbackStars&&!text){
-   $('feedbackMsg').textContent='Dá uma nota nas estrelas ou escreve o que achou 🙂';
-   return null}
  var entry={stars:feedbackStars,text:text,name:name,
    when:new Date().toISOString(),char:G.char,level:G.level,phase:G.missionIdx+1};
  try{var key='smilephantom-feedback-v1';
    var list=[];try{list=JSON.parse(localStorage.getItem(key)||'[]')}catch(e2){}
    if(!Array.isArray(list))list=[];list.push(entry);
    localStorage.setItem(key,JSON.stringify(list.slice(-30)))}catch(e){}
- var lines=['Feedback do SmilePhantom: Mundo Aberto',''];
- if(feedbackStars)lines.push('Nota: '+feedbackStars+'/5 estrelas');
- if(name)lines.push('Nome: '+name);
- lines.push('Personagem: '+CHARS[G.char].name+' · Nível '+G.level+
+ var lines=['para senhor smile',
+   text||'[escreva aqui o que você quer no jogo ou o que está acontecendo]'];
+ var details=[];
+ if(feedbackStars)details.push('Nota: '+feedbackStars+'/5 estrelas');
+ if(name)details.push('Nome: '+name);
+ details.push('Jogo: SmilePhantom: Mundo Aberto');
+ details.push('Personagem: '+CHARS[G.char].name+' · Nível '+G.level+
    ' · Fase '+Math.min(G.missionIdx+1,MISSIONS.length)+' de '+MISSIONS.length);
- lines.push('','Mensagem:',''+(text||'(sem texto, só a nota)'));
- return {subject:'Feedback SmilePhantom Mundo Aberto'+
-   (feedbackStars?' — '+feedbackStars+'/5 estrelas':''),body:lines.join('\n')}}
+ lines.push('',details.join('\n'),'','Envia para o Muse');
+ return {subject:'para senhor smile',body:lines.join('\n')}}
 function copyFeedback(msg){
  function done(copied){
    $('feedbackMsg').textContent=copied
-     ?'✓ Feedback copiado! Cola e manda pra equipe do SmilePhantom / Muse.'
+     ?'✓ Feedback copiado! Cola e envia para o Muse.'
      :'Não consegui copiar neste aparelho — tenta o botão Compartilhar.';
    if(copied)SFX.buy()}
  if(navigator.clipboard&&navigator.clipboard.writeText)
@@ -4282,15 +4281,15 @@ function copyFeedback(msg){
  else done(false)}
 $('btnFeedbackShare').addEventListener('click',function(){audio();
  var data=feedbackData();if(!data)return;
- var msg=data.subject+'\n'+data.body;
+ var msg=data.body;
  if(navigator.share){
    navigator.share({title:data.subject,text:msg}).then(function(){
-     $('feedbackMsg').textContent='✓ Pronto! Manda pra equipe do SmilePhantom / Muse pra gente ler.';
+     $('feedbackMsg').textContent='✓ Pronto! Envia para o Muse pra gente ler.';
      SFX.buy()},function(){});
  }else copyFeedback(msg)});
 $('btnFeedback').addEventListener('click',function(){audio();
  var data=feedbackData();if(!data)return;
- copyFeedback(data.subject+'\n'+data.body)});
+ copyFeedback(data.body)});
 /* ================= LOOP ================= */
 var hadSave=loadGame();
 equipWeapon(G.weapon);
